@@ -5,7 +5,7 @@ A Keycloak extension that validates Brazilian Tax Identification Numbers (TIN), 
 ## Features
 
 - Validates CPF (Individual Taxpayer Registry) format and check digits
-- Validates CNPJ (National Registry of Legal Entities) format and check digits
+- Validates CNPJ (National Registry of Legal Entities) format and check digits, both numeric and alphanumeric (e.g. `12.ABC.345/01DE-35`, issued since July 2026)
 - Custom validator for Keycloak user registration and profile forms
 - Configurable error messages
 

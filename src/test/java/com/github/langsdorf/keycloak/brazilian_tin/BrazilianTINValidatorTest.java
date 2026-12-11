@@ -36,4 +36,33 @@ public class BrazilianTINValidatorTest {
         assertTrue(!ValidationUtils.isValid(nullValue));
         assertTrue(!ValidationUtils.isValid(emptyValue));
     }
+
+    @Test
+    @DisplayName("Valid alphanumeric CNPJ, masked or not, in any case")
+    public void alphanumericCNPJIsValid() {
+        assertTrue(ValidationUtils.isValid("12.ABC.345/01DE-35"));
+        assertTrue(ValidationUtils.isValid("12ABC34501DE35"));
+        assertTrue(ValidationUtils.isValid("12abc34501de35"));
+        assertTrue(ValidationUtils.isValid("ABCDEFGHIJKL80"));
+    }
+
+    @Test
+    @DisplayName("An alphanumeric CNPJ with eleven digits is not mistaken for a CPF")
+    public void alphanumericCNPJWithElevenDigitsIsValid() {
+        assertTrue(ValidationUtils.isValid("12.ABC.345/0001-88"));
+    }
+
+    @Test
+    @DisplayName("Alphanumeric CNPJ with wrong or non numeric check digits")
+    public void alphanumericCNPJWithBadCheckDigitsIsInvalid() {
+        assertTrue(!ValidationUtils.isValid("12ABC34501DE36"));
+        assertTrue(!ValidationUtils.isValid("12ABC34501DE3X"));
+    }
+
+    @Test
+    @DisplayName("Extra letters are not silently discarded")
+    public void extraLettersAreInvalid() {
+        assertTrue(!ValidationUtils.isValid("32672502005A"));
+        assertTrue(!ValidationUtils.isValid("17886604000180X"));
+    }
 }

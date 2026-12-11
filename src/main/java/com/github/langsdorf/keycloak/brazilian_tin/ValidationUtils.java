@@ -1,6 +1,7 @@
 package com.github.langsdorf.keycloak.brazilian_tin;
 
 import java.util.InputMismatchException;
+import java.util.Locale;
 
 //https://gist.github.com/clairtonluz/0e82a03e8b6c148608f1
 public class ValidationUtils {
@@ -9,11 +10,12 @@ public class ValidationUtils {
         if (value == null || value.isEmpty())
             return false;
 
-        String doc = value.replaceAll("\\D", "");
+        // Tira só a máscara: no CNPJ alfanumérico as letras fazem parte do número.
+        String doc = value.replaceAll("[^\\p{L}\\p{N}]", "").toUpperCase(Locale.ROOT);
 
-        if (doc.length() == 11)
+        if (doc.matches("[0-9]{11}"))
             return isValidCPF(doc);
-        if (doc.length() == 14)
+        if (doc.matches("[0-9A-Z]{12}[0-9]{2}"))
             return isValidCNPJ(doc);
 
         return false;
@@ -102,23 +104,15 @@ public class ValidationUtils {
     }
 
     /**
-     * Realiza a validação de um cnpj
-     * 
-     * @param cnpj String - o CNPJ pode ser passado no formato 99.999.999/9999-99 ou
-     *             99999999999999
+     * Realiza a validação de um cnpj, numérico ou alfanumérico (IN RFB
+     * 2.229/2024). No cálculo dos dígitos verificadores cada caractere vale seu
+     * código ASCII menos 48: '0' a '9' valem 0 a 9, 'A' a 'Z' valem 17 a 42.
+     *
+     * @param cnpj String - o CNPJ sem máscara e em maiúsculas: 12 caracteres
+     *             alfanuméricos seguidos de 2 dígitos
      * @return boolean
      */
     private static boolean isValidCNPJ(String cnpj) {
-        cnpj = cnpj.replace(".", "");
-        cnpj = cnpj.replace("-", "");
-        cnpj = cnpj.replace("/", "");
-
-        try {
-            Long.parseLong(cnpj);
-        } catch (NumberFormatException e) {
-            return false;
-        }
-
         // considera-se erro CNPJ's formados por uma sequencia de numeros iguais
         if (cnpj.equals("00000000000000") || cnpj.equals("11111111111111")
                 || cnpj.equals("22222222222222") || cnpj.equals("33333333333333")
